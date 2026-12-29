@@ -1,0 +1,91 @@
+ORBITA   /   TRACE STUDIO                                    EN  |  IT
+======================================================================
+
+ENGLISH
+
+01    Extract the whole ZIP. Open Orbita.html in a current desktop browser.
+      No installer, server or sign-in is needed. Use a copy checked against
+      a trusted publisher fingerprint before opening any HTML.
+
+02    Start with the demo. Press Play, select a dot, then choose Inspect.
+      Pick a numbered link to follow a dependency. Tab enters a list.
+      Use the arrows and Enter to choose an event.
+
+03    Open Quick start and choose Save example trace. Choose Clear, then
+      Open trace and pick the downloaded file. Select Signals under Run.
+      Look for four markers in Flow diagnostics. A marker is a pattern
+      worth investigating. The producer defines the meaning of each link.
+
+04    For your own data, start with the example. Write one flat JSON object
+      per UTF-8 line in .ndjson or .jsonl, up to 2 MiB and 1,024 events per
+      run. Times are milliseconds. Use a shared time origin. For example
+
+      {"run":"Job","id":"a","name":"Read","phase":"input","start":0,"ms":8}
+      {"run":"Job","id":"b","name":"Work","phase":"work","start":8,"ms":3,"after":["a"]}
+
+      Use input, read, work, state or output for phase. Give every event
+      a unique ID in the run. Use only short technical labels. Do not put
+      names of people, arguments, credentials, private paths or messages
+      into a trace. Use Open trace to read a snapshot. Follow file on a
+      supported desktop browser checks for complete lines while visible.
+      If live selection is unavailable, reopen the file to refresh.
+      A live burst highlights the last five arrivals in the newest run.
+      Play revisits all recorded events. Guided speed stretches short
+      intervals for readability. Use 1x for recorded timestamps.
+
+05    Choose Graphics > List only to release the drawing surfaces. Press
+      Calibrate to restore automatic selection. Flow sound starts off.
+      Open Orbita-Check.html separately for an optional graphics check.
+      Keep the window visible and at a fixed size. Stop & clear cancels.
+      The check suggests a setting for this display. To start without
+      drawing, add #list to the local Orbita.html address and press Enter.
+
+06    Your data stays in the local viewer. Exports create separate files.
+      Clear stops the reader and resets the view. Original files, browser
+      records, downloads or OS backups can remain. Delete those separately.
+      No uploads or analytics. See SECURITY.md in alexienxx/orbita-trace-studio.
+      Report only the version, browser and steps with the sample trace.
+
+ITALIANO
+
+01    Estrai tutto lo ZIP. Apri Orbita.html in un browser desktop recente.
+      Non servono installazione, server o account. Prima di aprire i file
+      HTML verifica la firma usando un'impronta ricevuta da fonte fidata.
+
+02    Premi Play nella demo, seleziona un punto e scegli Inspect. Segui
+      un collegamento numerato per risalire a un evento precedente.
+      Tab entra nella lista. Scegli un evento con le frecce e Invio.
+
+03    Da Quick start scegli Save example trace. Premi Clear e poi Open
+      trace. Riapri il file scaricato. Seleziona Signals sotto Run.
+      In Flow diagnostics vedrai quattro segnalazioni. I collegamenti
+      provengono dalla traccia. Per capire una causa verifica il codice.
+
+04    Per i tuoi moduli parti dall'esempio qui sopra. Scrivi un oggetto
+      JSON per riga in un file UTF-8 .ndjson o .jsonl fino a 2 MiB.
+      Usa tempi in millisecondi, una sola origine temporale e un ID diverso
+      per ogni evento. Il limite è 1.024 eventi per esecuzione. Evita dati
+      personali, messaggi, parametri, credenziali e percorsi privati.
+      Open trace legge un'istantanea. Follow file segue le righe complete
+      nei browser compatibili mentre la scheda è visibile. Negli altri
+      browser riapri il file per aggiornarlo.
+      Il flusso evidenzia fino agli ultimi cinque arrivi per aggiornamento
+      dell'ultima esecuzione. Play ripercorre tutti gli eventi registrati.
+      Guided dilata i passaggi rapidi. Usa 1x per i tempi registrati.
+
+05    Graphics > List only libera le superfici grafiche. Calibrate torna
+      alla scelta automatica. Flow sound parte disattivato. Per provare
+      i profili apri Orbita-Check.html e tieni la finestra visibile senza
+      ridimensionarla. Stop & clear annulla il controllo.
+      Il risultato suggerisce un profilo per lo schermo in uso. Per partire
+      senza disegno aggiungi #list all'indirizzo locale di Orbita.html e
+      premi Invio.
+
+06    Il visualizzatore lavora sul dispositivo, senza invii o analisi di
+      utilizzo. Clear interrompe la lettura e svuota la vista. Elimina a
+      parte gli originali, le esportazioni e le eventuali copie del sistema
+      o del browser. Vedi SECURITY.md su alexienxx/orbita-trace-studio.
+      Indica solo versione, browser e passaggi con la traccia di esempio.
+
+LICENSE    Apache-2.0     |     NOTICE    Attribution
+kit.cdx.json    Inventory with file digests / Inventario dei file

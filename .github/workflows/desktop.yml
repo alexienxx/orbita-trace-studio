@@ -1,0 +1,48 @@
+name: Desktop verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'alexienxx/orbita-trace-studio' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Reproduce the portable kit
+        run: |
+          node --version
+          python3 --version
+          uname -sm
+          python3 -I -B tools/package.py
+          git diff --exit-code -- Orbita.html
+          python3 -I -B - <<'PY'
+          import hashlib, pathlib
+          archives = list(pathlib.Path("dist").glob("Orbita-build-*.zip"))
+          assert len(archives) == 1
+          assert hashlib.sha256(archives[0].read_bytes()).hexdigest() == "6d612a70f11959ec2602b23f3b20c4a0288050eb21993acb6c220fd82f23a131"
+          PY
+      - name: Test parsing, capture and integrity
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          python3 -B -m unittest discover -s tests -p 'test_*.py'
+      - name: Use local files in Chrome
+        env:
+          REQUIRE_FULL: '1'
+          STRICT_OFFLINE: '1'
+        run: |
+          node tests/offline.mjs chrome
+          node tests/keyboard.mjs chrome
+          npm run desktop

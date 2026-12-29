@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NbGyY4oQaYH7fRlqe8nXRFxTWGfa0hYtqs11o84o200='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ORBITA · Trace Studio</title>
+<style>*{box-sizing:border-box}
+:root{color:#102239;background:#f3f6f9;font:15px "Segoe UI",system-ui,sans-serif;--line:#cfd8e2;--muted:#51647a;--blue:#284dbb;--mono:Consolas,monospace}
+body{margin:0;background:linear-gradient(123deg,#f9fafc,#e9eef4 53%,#f7f9fb);min-height:100vh}
+header,nav,.row,.brand,.player,footer,.opts,label{display:flex;align-items:center;gap:12px}
+header{height:80px;padding:0 4%;background:#ffffffb8;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:650;letter-spacing:5px}
+.sub,.eyebrow,h3,.metric small{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:650;text-transform:uppercase}
+.sub{border-left:1px solid var(--line);padding-left:17px}
+nav{margin-left:auto}
+button,select,input{font:inherit;color:inherit;min-width:0}
+button,select,#filter{background:#ffffffc9;border:1px solid var(--line);border-radius:11px;padding:9px 15px;font-size:14px;font-weight:550;cursor:pointer}
+button:hover:enabled,select:hover{border-color:#6b91e4;color:#244fc1}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+.dark{color:white;background:#12243e;border-color:#12243e}
+.dark:hover:enabled{color:white;background:#2740a0}
+:focus-visible{outline:3px solid #335fea;outline-offset:2px}
+[hidden]{display:none!important}
+main{width:92%;max-width:1640px;margin:auto;padding:28px 0}
+.row,footer{justify-content:space-between}
+.lead{flex-wrap:wrap}
+h1{font-size:clamp(28px,3vw,42px);letter-spacing:-1.6px;font-weight:550;margin:3px 0}
+.eyebrow{color:var(--blue)}
+label{color:var(--muted);gap:8px;font-size:14px}
+select{max-width:180px;color:#11243e}
+#coverage:not(:empty){padding:10px 14px;margin-bottom:12px;border-radius:10px;background:#ffe7c2;color:#612c02;font-weight:600}
+#status{color:#614700;font-size:14px;margin:10px 0}
+.deck,.panel,.summary{border-radius:22px;border:1px solid #ccd5de;box-shadow:0 8px 24px #172b4c08,inset 0 1px 2px white;overflow:hidden;background:#ffffffc2}
+.deck{margin-top:16px;background:radial-gradient(ellipse at 70% 66%,#fdfeff,transparent 58%),linear-gradient(158deg,#fff 4%,#e0e6eb 45%,#f1f5fa 70%,#e2e8ef)}
+.top,.player,.foot{padding:14px 22px}
+.top{padding-bottom:0}
+#legend{gap:22px;flex-wrap:wrap;font-size:13px;font-weight:550;color:#37485b}
+#legend span{display:flex;align-items:center;gap:7px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--color);box-shadow:0 0 8px color-mix(in srgb,var(--color) 36%,transparent)}
+.zoom{gap:5px}
+.zoom button{min-width:33px;padding:5px 10px}
+#stage{position:relative;height:clamp(330px,41vh,620px);touch-action:pan-y;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+#empty{position:absolute;inset:40% 0;text-align:center;color:#465675}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#selection,.summaryEvent,.panControl,.timelineHelp{display:flex;align-items:center;gap:10px}
+#selection{margin:0 22px 12px;justify-content:space-between}
+.summaryEvent{min-width:0;font-size:14px}
+.summaryEvent i{flex:none}
+#eventName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#eventInfo,.timelineHelp,.panControl,.seekLabel{color:var(--muted);font-size:12px}
+#eventInfo{white-space:nowrap;font-variant-numeric:tabular-nums}
+#eventInfo::first-letter{text-transform:uppercase}
+#inspect,#diagram,.parents button{color:var(--blue);font-size:13px;padding:7px 11px;flex:none}
+.parents,#diagram{margin-top:10px}
+.parents button{margin:2px 3px;max-width:calc(100% - 6px);overflow-wrap:anywhere;text-align:left}
+#inspector{scroll-margin:20px}
+.timelineHelp{justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:8px}
+.timelineHelp:has(#keys[hidden]):has(#matches:empty){display:none}
+#matches{color:var(--blue)}
+#pan{margin:0;flex:1;accent-color:#6784a4;cursor:grab}
+.panControl{padding:0 22px 12px}
+.panControl:has(#pan[hidden]){display:none}
+.seekLabel{display:none}
+[role=toolbar] button:focus-visible{outline-offset:-3px}
+.player{border-top:1px solid #c9d2dc;background:#ffffff92;gap:9px}
+.player button{border:0;border-radius:50%;width:36px;height:36px;padding:0;flex-shrink:0}
+#play{width:44px;height:44px;font-size:16px}
+#seek{flex:1;accent-color:#324fc0;margin:0 14px;cursor:pointer}
+output,.foot,.time,.metric strong{font-variant-numeric:tabular-nums}
+output,.time{font:13px var(--mono)}
+.foot{padding-block:10px;background:#ffffff80;border-top:1px solid #dfe4ea;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;padding:16px 0}
+.metric{padding:0 24px;border-left:1px solid #d8dfe8}
+.metric:first-child{border:0}
+.metric strong{display:block;font-size:24px;letter-spacing:-.6px;font-weight:550}
+.panels{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}
+.panel{padding:20px 22px;min-width:0}
+h2{font-size:21px;font-weight:600;letter-spacing:-.45px;margin:0}
+#filter{width:190px;max-width:57%;font-weight:400;cursor:text}
+#timeline,#files{max-height:332px;overflow:auto;margin-top:12px;padding:3px}
+#files{max-height:170px}
+.event{display:grid;grid-template-columns:minmax(90px,34%) 1fr 83px;gap:10px;align-items:center;text-align:left;width:100%;background:none;border:0;padding:11px 8px;border-radius:7px}
+.event:hover,.event[aria-current=true]{background:#e5edfc}
+.event .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:9px;border-radius:5px;background:#e6ebf0;position:relative}
+.track b{position:absolute;height:100%;background:var(--color);border-radius:5px;min-width:3px}
+.time{text-align:right}
+#detail,#files,#timeline{overflow-wrap:anywhere;color:#42566e;font-size:14px}
+#detail{line-height:1.65}
+#detail strong{display:block;font-size:19px;color:#102239;margin:14px 0 5px}
+#files .event{grid-template-columns:minmax(80px,1fr) 40px 80px}
+h3{margin:20px 0 3px}
+footer{padding:20px 0;color:var(--muted);font-size:12px}
+footer span{white-space:nowrap}
+.sound{background:#ffffffa8;padding:8px 22px 12px}
+.mixer,#mix{justify-content:flex-start;flex-wrap:wrap;gap:12px 20px}
+#mix{flex:1;justify-content:space-between}
+#mix input{width:clamp(72px,8vw,156px);accent-color:#5141c7}
+#mix output{min-width:4ch}
+#rateValue{min-width:5ch}
+.sound button,.sound select{font-size:13px;padding:7px 10px}
+#audio{display:flex;align-items:center;gap:9px}
+#audio svg{color:#5d47c7}
+#audioState{border-radius:1em;background:#e8edf5;padding:2px 9px;color:#425673;font-size:12px}
+#audio[aria-pressed=true],#routing[aria-expanded=true]{border-color:#b3b0ef;background:#f3f1ff;color:#40328b}
+#audio[aria-pressed=true] span{background:#5141c7;color:white}
+#audioNote{color:var(--muted);font-size:13px}
+#routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px;margin-top:12px;padding:14px 0 4px;border-top:1px solid var(--line)}
+#routes label{display:grid;grid-template-columns:10px 1fr}
+#routes select{grid-column:span 2;max-width:none}
+@media(max-width:720px){
+ .sound{padding:8px 12px 14px}
+ .mixer,#mix{gap:10px;align-items:center}
+ #mix{flex:1 0 100%}
+ #mix label{width:100%;gap:8px;font-size:13px}
+ #mix input,#mix select{margin-left:auto;width:calc(100% - 130px);max-width:250px}
+ #mix select{width:calc(100% - 84px);max-width:300px}
+ #audioNote{font-size:12px}
+}
+#diagnostics{margin:0 0 18px;padding-block:15px}
+.heading{justify-content:flex-start;flex-wrap:wrap}
+#signalCount,#diagnosticNote,#limits p,#quietNote{color:var(--muted);font-size:13px}
+#tune{margin-left:auto;padding:6px 12px}
+#limits{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:12px}
+#limits p{width:100%;margin:0 0 6px}
+#limits select{padding:5px 8px}
+#signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;overflow:auto;max-height:210px}
+#signals:not(:empty),#diagnosticNote:not(:empty){margin-top:10px}
+#signals button{display:flex;align-items:center;gap:10px;text-align:left;background:#f7f9fd;padding:12px;font-weight:450;overflow-wrap:anywhere;border-left:4px solid var(--flag)}
+#signals button:hover,#signals button[aria-current=true]{background:white;border-color:var(--flag)}
+#signals b{font:13px var(--mono);color:var(--flag)}
+#quietNote{background:#ffefd2;color:#784012;border-radius:10px;margin-top:12px;padding:10px}
+#timeline .flag{box-shadow:inset 3px 0 var(--flag)}
+@media(max-width:900px){
+ .panels{grid-template-columns:1fr}.sub{display:none}.top{gap:6px}#legend{gap:10px}.opts{justify-content:flex-start;flex-wrap:wrap}
+ header{height:auto;flex-wrap:wrap;padding:12px 4%;gap:8px}main{padding-top:18px}.metric{padding:0 12px}
+}
+@media(max-width:630px){
+ header{justify-content:space-between}nav{width:100%;order:3;gap:6px;margin:0}nav button{flex:auto}
+ button,select,.zoom button{font-size:13px;padding:8px}.opts{gap:6px}label{gap:3px;font-size:12px}
+ select{max-width:106px}.top,.player,.panel,.foot{padding:12px}.top{align-items:flex-start}
+ .player{flex-wrap:wrap;gap:4px;justify-content:center}
+ .seekLabel,.panControl span{width:40px}
+ .seekLabel{display:block;order:-2;margin-bottom:8px}
+ .panControl{padding:0 12px 12px;gap:4px}
+ #seek{order:-1;flex:0 0 calc(100% - 44px);margin:0 0 8px}#count{margin-left:auto}
+ #selection{margin:0 12px 10px}
+ .summaryEvent{display:grid;grid-template-columns:9px minmax(0,1fr);gap:2px 8px}
+ #eventInfo{grid-column:2}
+ .timelineHelp{margin-top:5px}
+ .panels .panel>.row{flex-wrap:wrap;gap:8px}
+ #filter{flex:1;min-width:140px;max-width:100%}
+ .metric{min-width:0;overflow-wrap:anywhere}
+ .opts select{max-width:96px}
+ footer span{white-space:normal}
+ .summary{grid-template-columns:repeat(2,1fr);gap:12px 0}.metric strong{font-size:20px}
+ .event{gap:6px;font-size:12px;grid-template-columns:37% 1fr 73px}.time{font-size:12px}
+ .foot{font-size:12px;gap:6px}footer{display:block}footer span{display:block;margin-top:7px}#legend{font-size:11px}
+}
+
+#startup{padding:1rem;background:#fff2d6;color:#603e0f}
+#guide{margin-top:10px;color:var(--blue);font-size:14px}
+#guide summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600}
+#guide summary span{color:var(--muted);font-weight:400}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:18px;margin:10px 0;padding:20px;border:1px solid var(--line);border-radius:18px;background:#ffffffce;color:#102239}
+.steps h2{font-size:16px}
+.steps p{line-height:1.55;margin:.6em 0;color:#43556d}
+#graphicsNotice:not(:empty){margin-top:10px;color:#754411}
+#drawingTools[hidden]+#stage+#selection{margin-top:18px}
+#timeline button:focus-visible,#signals button:focus-visible,#files button:focus-visible{outline-offset:-3px}
+@media (forced-colors:active){
+ button[aria-current=true],button[aria-pressed=true]{border:2px solid Highlight}
+ #timeline button:focus-visible,#signals button:focus-visible,#files button:focus-visible{outline:2px dashed ButtonText;outline-offset:-5px}
+}
+</style>
+</head>
+<body>
+<div id="startup" role="alert" lang="en">If the viewer does not start, open the extracted HTML directly in a current desktop browser with JavaScript enabled. Avoid document previews. Verify the file before opening it.</div>
+<header lang="en">
+ <div class="brand"><svg viewBox="-35 -30 70 60" width="57" aria-hidden="true"><circle r="23" stroke="#1b304a" stroke-width="1.5" fill="none"/><ellipse rx="32" ry="12" transform="rotate(-27)" fill="none" stroke="#6838df" stroke-width="2.3"/><circle fill="#3431c7" r="4"/><circle cx="18" cy="-14" r="3.7" fill="#ef681e"/></svg>ORBITA</div>
+ <span class="sub">TRACE STUDIO</span>
+ <nav id="sources"><button id="sampleBtn">Demo</button><button id="follow">◉ &nbsp; Follow file</button><button id="open" class="dark">＋ &nbsp; Open trace</button><input id="upload" type="file" accept=".ndjson,.jsonl" hidden></nav>
+ <button id="reset">Clear</button>
+</header>
+<main lang="en">
+ <div class="row lead"><div><div class="eyebrow" id="source">LOCAL VIEWER</div><h1>Execution flow</h1></div>
+ <div class="row opts"><label>Run <select id="runs"></select></label><label>Graphics <select id="quality"><option>Auto</option><option>Eco</option><option>Studio</option><option>Ultra</option><option value="list">List only</option></select></label>
+ <button id="bench" title="Measure frame delivery again">Calibrate</button></div></div>
+ <details id="guide" hidden>
+  <summary>Quick start <span>· Offline · Technical traces only</span></summary>
+  <div class="steps">
+   <div><h2>1 &nbsp; Explore the demo</h2>
+    <p>Press Play, then select a dot and choose Inspect. Follow a numbered link to see which event preceded it. Use the timeline arrows and Enter for keyboard navigation.</p>
+    <button id="example">Save example trace</button></div>
+   <div><h2>2 &nbsp; Open your data</h2>
+    <p>Use Open trace for a snapshot. Pick a UTF-8 .ndjson or .jsonl file up to 2 MiB with one event per line. Each run supports 1,024 events. Times are milliseconds.</p>
+    <p id="fileSupport"></p></div>
+   <div><h2>3 &nbsp; Stay in control</h2>
+    <p>Use List only to free the drawing surfaces. Sound starts off. ORBITA reads selected data in this tab without uploads or analytics. Use only technical labels, never secrets or personal data.</p>
+    <p>Clear stops reading and resets the view. Original files, downloads and browser records remain on your device. See SECURITY.md for reporting guidance.</p></div>
+  </div>
+ </details>
+ <div id="graphicsNotice" role="status"></div>
+ <div id="status" role="status"></div>
+ <div id="coverage" role="status"></div>
+ <section class="deck">
+  <div class="top row" id="drawingTools"><div class="row" id="legend"></div>
+   <div class="row zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+  <div id="stage" role="group" aria-label="Flow diagram. Use the event list below for keyboard access.">
+    <canvas id="base" width="0" height="0" aria-hidden="true"></canvas><canvas id="lights" width="0" height="0" aria-hidden="true"></canvas>
+    <div id="empty">Open a trace or load the demo</div>
+  </div>
+  <div id="selection" hidden>
+    <div class="summaryEvent"><i aria-hidden="true"></i><strong id="eventName"></strong><span id="eventInfo"></span></div>
+    <button id="inspect" aria-controls="detail">Inspect ↓</button>
+  </div>
+  <div class="panControl" id="panTools"><span aria-hidden="true">Pan</span><input id="pan" type="range" min="0" max="0" aria-label="Pan across modules" hidden></div>
+  <div class="row player">
+    <button id="prev" aria-label="Previous event">❮</button><button id="play" class="dark" aria-label="Play or pause" aria-pressed="false">▶</button><button id="next" aria-label="Next event">❯</button>
+    <span class="seekLabel" aria-hidden="true">Event</span><input id="seek" type="range" min="0" value="0" max="0" aria-label="Event position">
+    <output id="count" aria-live="off"></output>
+    <select id="speed" aria-label="Replay speed"><option value="guided">Guided</option><option value="1">1× time</option><option value="4">4× time</option><option value="0.25">¼× time</option></select>
+  </div>
+  <div class="sound">
+   <div class="row mixer">
+    <button id="audio" aria-pressed="false" aria-controls="mix" aria-label="Flow sound">
+     <svg viewBox="0 0 24 24" width="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>
+     Flow sound <span id="audioState">Off</span>
+    </button>
+    <span id="audioNote" role="status">Optional · Synthesized on this device</span>
+    <div id="mix" class="row" hidden>
+     <label>Texture <select id="theme"><option value="water">Water</option><option value="arc">Electricity</option></select></label>
+     <label>Volume <input type="range" id="volume" min="0" max="100" value="25"><output id="volValue" for="volume">25%</output></label>
+     <label>Flow rate <input type="range" id="tempo" min="50" max="175" value="100" step="5"><output id="rateValue" for="tempo">1.00×</output></label>
+     <label>Playback <select id="sonify"><option value="flow">Flow</option><option value="both">Flow + alerts</option><option value="alerts">Alerts only</option></select></label>
+     <button id="listen" title="Play the default texture for one second">Preview</button>
+     <button id="routing" aria-controls="routes" aria-expanded="false">By phase ▾</button>
+    </div>
+   </div>
+   <div id="routes" hidden></div>
+  </div>
+  <div class="row foot"><span id="hint"></span><span id="profile"></span></div>
+ </section>
+ <div class="summary" id="summary"></div>
+ <section id="diagnostics" class="panel" aria-label="Flow diagnostics">
+  <div class="row heading"><h2>Flow diagnostics</h2><span id="signalCount" role="status"></span>
+   <button id="tune" aria-expanded="false" aria-controls="limits">Thresholds ▾</button>
+  </div>
+  <div id="limits" hidden>
+   <label>Repeat <select id="repeat"><option value="0">Off</option><option>2</option><option selected>3</option><option>4</option><option>6</option><option>10</option></select>cycles</label>
+   <label>Burst <select id="burst"><option value="0">Off</option><option>3</option><option selected>6</option><option>10</option><option>25</option><option>50</option></select>starts / s</label>
+   <label>Gap <select id="gap"><option value="0">Off</option><option value="250">250 ms</option><option value="1000" selected>1 s</option><option value="3000">3 s</option><option value="10000">10 s</option></select></label>
+   <label>Quiet file <select id="quiet"><option value="0">Off</option><option value="3000">3 s</option><option value="10000" selected>10 s</option><option value="30000">30 s</option><option value="60000">60 s</option></select></label>
+   <p>Repeat checks consecutive patterns up to 8 events long. Gaps use uncovered trace time. Quiet file checks for new complete events only while following a visible file. To listen, enable Flow sound and select Alerts only or Flow + alerts.</p>
+  </div>
+  <div id="quietNote" role="status" hidden></div>
+  <div id="signals" role="toolbar" tabindex="-1" aria-label="Diagnostic markers"></div>
+  <div id="diagnosticNote"></div>
+ </section>
+ <div class="panels">
+  <section class="panel"><div class="row"><h2 id="chartTitle">Timeline</h2><input id="filter" type="search" placeholder="Find module or file" aria-label="Filter events" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></div>
+   <div class="timelineHelp"><span id="matches"></span><span id="keys">↑ ↓ Browse · Enter to select</span></div>
+   <div id="timeline" role="toolbar" tabindex="-1" aria-orientation="vertical" aria-labelledby="chartTitle" aria-describedby="keys"></div></section>
+  <section class="panel"><div class="row"><h2 id="inspector" tabindex="-1">Inspector</h2><button id="export">Export CSV</button></div>
+   <div id="detail"></div><button id="diagram" hidden>↑ Back to diagram</button><h3 id="filesTitle"></h3><div id="files" role="toolbar" tabindex="-1" aria-orientation="vertical" aria-labelledby="filesTitle"></div></section>
+ </div>
+ <footer>Local only · Open for a snapshot or drop a file to follow in supported browsers. Select technical traces without personal data. This viewer keeps them in memory until cleared or closed. No upload or analytics. See SECURITY.md for reporting guidance. <span>ORBITA &nbsp; / &nbsp; 0.4.0</span></footer>
+</main>
+<script>(()=>{
+'use strict';
+const sample=`{"run":"Orbit-01","id":"a","name":"Gateway","phase":"input","start":0,"ms":12,"file":"api.py","line":28}
+{"run":"Orbit-01","id":"b","name":"Catalog","phase":"read","start":12,"ms":28,"file":"catalog.py","line":42,"after":["a"]}
+{"run":"Orbit-01","id":"c","name":"Inventory","phase":"read","start":40,"ms":134,"file":"stock.rs","line":123,"after":["b"]}
+{"run":"Orbit-01","id":"d","name":"Pricing","phase":"state","start":42,"ms":48,"file":"rates.rs","line":67,"after":["b"]}
+{"run":"Orbit-01","id":"e","name":"Checkout","phase":"work","start":176,"ms":364,"file":"checkout.rs","line":91,"after":["c","d"]}
+{"run":"Orbit-01","id":"f","name":"Receipt","phase":"output","start":540,"ms":285,"file":"receipt.py","line":12,"after":["e"]}
+{"run":"Orbit-01","id":"g","name":"Delivery","phase":"output","start":825,"ms":15,"file":"api.py","line":72,"after":["f"]}
+{"run":"Orbit-01","id":"h","name":"Audit","phase":"state","start":850,"ms":104,"file":"rates.rs","line":118,"after":["g"]}
+{"run":"Orbit-02","id":"a","name":"Gateway","phase":"input","start":0,"ms":15,"file":"api.py","line":28}
+{"run":"Orbit-02","id":"b","name":"Catalog","phase":"read","start":15,"ms":35,"file":"catalog.py","line":42,"after":["a"]}
+{"run":"Orbit-02","id":"c","name":"Inventory","phase":"read","start":50,"ms":360,"file":"stock.rs","line":123,"after":["b"],"status":"error"}
+{"run":"Orbit-02","id":"d","name":"Pricing","phase":"state","start":51,"ms":41,"file":"rates.rs","line":67,"after":["b"]}
+{"run":"Orbit-02","id":"e","name":"Retry","phase":"read","start":420,"ms":112,"file":"stock.rs","line":123,"after":["c"]}
+{"run":"Orbit-02","id":"f","name":"Checkout","phase":"work","start":550,"ms":368,"file":"checkout.rs","line":91,"after":["d","e"]}
+{"run":"Orbit-02","id":"g","name":"Receipt","phase":"output","start":918,"ms":247,"file":"receipt.py","line":12,"after":["f"]}
+{"run":"Orbit-02","id":"h","name":"Delivery","phase":"output","start":1165,"ms":14,"file":"api.py","line":72,"after":["g"]}
+{"run":"Signals","id":"s0","name":"Intake","phase":"input","start":0,"ms":65,"after":[]}
+{"run":"Signals","id":"s1","name":"Check","phase":"work","start":90,"ms":65,"after":["s0"]}
+{"run":"Signals","id":"s2","name":"Fetch","phase":"read","start":180,"ms":65,"after":["s1"]}
+{"run":"Signals","id":"s3","name":"Check","phase":"work","start":270,"ms":65,"after":["s2"]}
+{"run":"Signals","id":"s4","name":"Fetch","phase":"read","start":360,"ms":65,"after":["s3"]}
+{"run":"Signals","id":"s5","name":"Check","phase":"work","start":450,"ms":65,"after":["s4"]}
+{"run":"Signals","id":"s6","name":"Fetch","phase":"read","start":540,"ms":65,"after":["s5"]}
+{"run":"Signals","id":"s7","name":"Resume","phase":"work","start":2280,"ms":65,"after":["s6"]}
+{"run":"Signals","id":"s8","name":"Worker","phase":"work","start":2370,"ms":65,"after":["s7"]}
+{"run":"Signals","id":"s9","name":"Write","phase":"work","start":2460,"ms":65,"after":["s8"]}
+{"run":"Signals","id":"s10","name":"Worker","phase":"work","start":2550,"ms":65,"after":["s9"]}
+{"run":"Signals","id":"s11","name":"Worker","phase":"work","start":2640,"ms":65,"after":["s10"]}
+{"run":"Signals","id":"s12","name":"Cache","phase":"read","start":2730,"ms":65,"after":["s11"]}
+{"run":"Signals","id":"s13","name":"Worker","phase":"work","start":2820,"ms":65,"after":["s12"]}
+{"run":"Signals","id":"s14","name":"Worker","phase":"work","start":2910,"ms":65,"after":["s13"]}
+{"run":"Signals","id":"s15","name":"Worker","phase":"work","start":3000,"ms":65,"after":["s14"]}
+{"run":"Signals","id":"s16","name":"Done","phase":"output","start":3090,"ms":65,"after":["s15"]}
+`;
+const MAX_BYTES = 2097152
+const phases = ['input','read','work','output','state']
+const profiles = {
+  Eco:{fps:24,density:1,particles:1,halo:0},
+  Studio:{fps:40,density:1.5,particles:4,halo:1},
+  Ultra:{fps:60,density:2,particles:9,halo:2}
+}
+function check(ok,line,why='Invalid record'){
+  if(!ok) throw Error(why+(line?' · line '+line:''))
+}
+function row(record,i){
+  // Flat schema. No escaping or extra keys. Count separators to detect duplicates.
+  check(record.length<=768 && !record.includes('\\'),i)
+  let d
+  try { d=JSON.parse(record) } catch {check(false,i,'Invalid JSON')}
+  if(d?.capture!==undefined){
+    check(Object.keys(d).sort().join(',')==='capture,records,run' &&
+      record.split(':').length===4 && d.capture==='incomplete' &&
+      typeof d.run==='string' && Number.isInteger(d.records) && d.records>0,i,'Invalid capture notice')
+    return d
+  }
+  const keys=['run','id','name','file','line','start','ms','phase','after','status']
+  check(d && Object.getPrototypeOf(d)===Object.prototype &&
+    Object.keys(d).every(k=>keys.includes(k)) &&
+    record.split(':').length-1===Object.keys(d).length,i,'Invalid span fields')
+  const valid=k=>typeof k==='string' && /^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,31}$/.test(k)
+  check(valid(d.run)&&valid(d.id),i)
+  check(typeof d.name==='string' && /^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,47}$/.test(d.name),i)
+  check(d.file===undefined || (typeof d.file==='string' && /^[\w][\w.-]{0,79}$/.test(d.file)),i)
+  check(d.line===undefined || (d.file && Number.isSafeInteger(d.line) && d.line>0 && d.line<=1e7),i)
+  check(phases.includes(d.phase) && (d.status===undefined||['ok','observed','error'].includes(d.status)),i)
+  for(const t of [d.start,d.ms]) check(Number.isFinite(t) && t>=0 && t<=86400000,i,'Invalid time')
+  const after=d.after===undefined?[]:d.after
+  check(Array.isArray(after) && after.length<=16 && new Set(after).size===after.length &&
+    after.every(valid),i,'Invalid links')
+  return {...d,after,end:d.start+d.ms,status:d.status||'observed',index:i}
+}
+function analyze(id,items,mode){
+  const ids=new Map()
+  // Resolve in producer order before ordering by start time. Links can overlap.
+  for(const e of items){
+    check(!ids.has(e.id),e.index,'Duplicate span ID')
+    check(e.after.every(k=>ids.has(k) && ids.get(k).start<=e.start),e.index,'Missing or later predecessor')
+    e.depth=e.after.reduce((n,k)=>Math.max(n,1+ids.get(k).depth),0)
+    ids.set(e.id,e)
+  }
+  const latest=items.at(-1)
+  items.sort((a,b)=>a.start-b.start||a.index-b.index)
+  const start=items[0].start, end=Math.max(...items.map(e=>e.end))
+  const files=new Map()
+  let busy=0,tail=start
+  items.forEach((e,i)=>{
+    e.order=i
+    busy+=Math.max(0,e.end-Math.max(tail,e.start))
+    tail=Math.max(tail,e.end)
+    if(!e.file)return
+    if(!files.has(e.file))files.set(e.file,{name:e.file,total:0,count:0,errors:0,max:0,focus:i})
+    const f=files.get(e.file)
+    f.count++;f.total+=e.ms;f.errors+=Number(e.status==='error')
+    if(f.max<e.ms){f.max=e.ms;f.focus=i}
+  })
+  return {id,items,latest,ids,mode,start,end,elapsed:end-start,busy,
+    errors:items.filter(e=>e.status==='error').length,files:[...files.values()].sort((a,b)=>b.total-a.total)}
+}
+function parse(raw,mode='spans'){
+  return parseRecords(raw,mode,false)
+}
+function parseRecords(raw,mode,allowEmpty){
+  check(typeof raw==='string' && raw.length<=MAX_BYTES && new TextEncoder().encode(raw).length<=MAX_BYTES,0,'File too large')
+  check(mode==='spans')
+  const runs=new Map(),incomplete=new Set()
+  let n=0
+  for(const record of raw.split(/\r?\n/)){
+    ++n
+    check(n<=8192,n,'Too many lines')
+    if(record==='')continue
+    {
+      const e=row(record,n)
+      check(!incomplete.has(e.run),n,'Unexpected record after capture notice')
+      if(e.capture){
+        check(runs.get(e.run)?.length===e.records,n,'Invalid capture count')
+        incomplete.add(e.run)
+        continue
+      }
+      if(!runs.has(e.run))runs.set(e.run,[])
+      const items=runs.get(e.run)
+      items.push(e)
+      check(items.length<=1024,n,'Too many spans')
+    }
+    check(runs.size<=128,n,'Too many runs')
+  }
+  check(allowEmpty || runs.size,0,'Empty trace')
+  return [...runs].map(([id,list])=>{
+    const result=analyze(id,list,mode)
+    result.incomplete=incomplete.has(id)
+    return result
+  })
+}
+function append(previous,raw,mode='spans'){
+  check(typeof raw==='string' && raw.length<=MAX_BYTES && new TextEncoder().encode(raw).length<=MAX_BYTES,0,'File too large')
+  const complete=raw.slice(0,raw.lastIndexOf('\n')+1)
+  check(complete.startsWith(previous),0,'File replaced or truncated. Reopen to confirm')
+  if(complete===previous)return null
+  return {complete,runs:parseRecords(complete,mode,true)}
+}
+function layout(run){
+  const cols=[],nodes=[],links=[]
+  for(const e of run.items)(cols[e.depth]??=[]).push(e)
+  const chunks=[]
+  for(const bucket of cols)for(let i=0;i<bucket.length;i+=5)chunks.push(bucket.slice(i,i+5))
+  const positions=new Map()
+  chunks.forEach((c,j)=>c.forEach((e,i)=>{
+    const node={e,col:j,row:i-(c.length-1)/2}
+    positions.set(e.id,node);nodes.push(node)
+  }))
+  for(const b of nodes)for(const id of b.e.after) links.push({a:positions.get(id),b})
+  return {nodes,links,columns:chunks.length,rows:Math.max(...chunks.map(c=>c.length))}
+}
+
+
+const colors={input:'#0878dc',read:'#008e9c',work:'#7531e8',output:'#d16105',state:'#c41b76',error:'#cd203f'}
+const color=e=>colors[e.status==='error'?'error':e.phase]
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
+const tier=(p90,ram,cores,reduce)=>{
+  if(reduce || ram<=2 || cores<=2 || p90>32)return 'Eco'
+  return ram>=8 && cores>=8 && p90<=19?'Ultra':'Studio'
+}
+// Count sustained late paints, never idle gaps between bursts.
+class FrameBudget{
+  late=0
+  observe(mode,delta,auto){
+    if(!auto || mode==='Eco' || !delta){
+      this.late=0
+      return mode
+    }
+    const target=1000/profiles[mode].fps
+    this.late=delta>target*1.7?this.late+1:Math.max(0,this.late-1)
+    if(this.late<6)return mode
+    this.late=0
+    return mode==='Ultra'?'Studio':'Eco'
+  }
+}
+function density(width,height,ratio,preset){
+  const limit={Eco:850000,Studio:2000000,Ultra:4200000}[preset]
+  const dpr=Number.isFinite(ratio) && ratio>0?ratio:1
+  return Math.min(dpr,profiles[preset].density,4096/Math.max(1,width,height),
+    Math.sqrt(limit/Math.max(1,width*height)))
+}
+function disc(g,x,y,r,fill){
+  g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
+}
+function stops(grad,list){
+  list.forEach((v,i)=>grad.addColorStop(i/(list.length-1),v))
+  return grad
+}
+function chip(g,n,r,p){
+  const {x,y,e}=n,c=color(e)
+  g.save();g.translate(x,y)
+  const metal=stops(g.createLinearGradient(-r,-r,r*.75,r),['#8993a2','#fafcff','#bac6d0','#727e8b','#faffff','#a2adb9','#303a45'])
+  if(p.halo){g.shadowColor='#172b417a';g.shadowBlur=r*.42;g.shadowOffsetY=r*.24}
+  disc(g,0,0,r,metal);g.shadowColor='transparent'
+  disc(g,0,0,r*.92,'#657584')
+  disc(g,0,0,r*.89,metal)
+  disc(g,0,0,r*.80,'#f9fcff')
+  disc(g,0,0,r*.77,c)
+  disc(g,0,0,r*.72,stops(g.createRadialGradient(-r*.1,-r*.2,1,0,0,r*.76),[c,c,'#111f35']))
+  for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){
+    let dx=i+(j%2)*.5,dist=Math.hypot(dx,j*.9)
+    if(dist>5.2)continue
+    disc(g,dx*r*.116,j*r*.104,r*.035,'rgba(255,255,255,'+(.96-.12*dist)+')')
+  }
+  if(p.halo){
+    disc(g,0,0,r*1.35,stops(g.createRadialGradient(0,0,0,0,0,r*1.35),['#ffffffad',c+'36',c+'00']))
+    if(p.halo===2){
+      disc(g,0,0,r*.7,stops(g.createRadialGradient(0,0,0,0,0,r*.7),['#ffffffcc','#ffffff38','#ffffff00']))
+    }
+  }
+  g.scale(1,.57)
+  disc(g,0,-r*.53,r*.54,stops(g.createLinearGradient(0,-r,0,0),['#ffffff55','#ffffff00']))
+  g.restore()
+}
+function tube(g,edge,r){
+  const {a,b,path}=edge, c=color(b.e)
+  const tint=g.createLinearGradient(a.x,a.y,b.x,b.y)
+  tint.addColorStop(0,color(a.e));tint.addColorStop(1,c)
+  const band=(w,style,dy=0)=>{
+    g.save();g.translate(0,dy);g.lineWidth=w*r;g.strokeStyle=style;g.stroke(path);g.restore()
+  }
+  band(17,'#152c461a',4);band(15,'#536171');band(13,'#ffffff')
+  band(11,'#94a4b4');band(8,tint);band(3,'#ffffff70',-1);band(1,'#ffffffcc',-2)
+  if(a.x!==b.x && b.x-a.x>140){
+    for(const t of [.34,.66]){
+      const [x,y]=at(edge,t)
+      const dx=(b.x-a.x)*1.5*(t*t+(1-t)**2),dy=(b.y-a.y)*6*t*(1-t)
+      g.save();g.translate(x,y);g.rotate(Math.atan2(dy,dx));g.scale(r,r)
+      g.fillStyle=stops(g.createLinearGradient(0,-10,0,10),['#4d5866','#ffffff','#aab5bf','#414f5d','#d6e0e9'])
+      g.fillRect(-2,-9,4,18);g.fillRect(4,-9,2,18)
+      g.restore()
+    }
+  }
+}
+function at({a,b},t){
+  const x=a.x+(b.x-a.x)*(.5*t*t*t+.5*(1-(1-t)**3))
+  return [x,a.y+(b.y-a.y)*t*t*(3-2*t)]
+}
+const markerColors={repeat:'#6b42bd',burst:'#b53556',gap:'#9a5608'}
+function badge(g,x,y,size,kind,order,dy){
+  const c=markerColors[kind]
+  if(dy<145){
+    disc(g,x+size*.8,y-size*.72,7,'white')
+    disc(g,x+size*.8,y-size*.72,5,c)
+    return
+  }
+  const cy=y-size-28
+  g.beginPath();g.moveTo(x,cy);g.lineTo(x,y-size-3)
+  g.strokeStyle=c;g.lineWidth=1.5;g.stroke()
+  g.font='600 12px "Segoe UI",sans-serif'
+  const text='#'+(order+1)+' '+kind
+  const w=g.measureText(text).width+18
+  g.beginPath()
+  if(g.roundRect)g.roundRect(x-w/2,cy-11,w,22,10)
+  else g.rect(x-w/2,cy-11,w,22)
+  g.fillStyle=c;g.fill()
+  g.fillStyle='#fff';g.fillText(text,x,cy)
+}
+class Stage{
+  constructor(el,base,lights){
+    this.el=el;this.base=base;this.lights=lights
+    this.preset='Eco';this.zoom=1;this.pan=0;this.listOnly=false
+  }
+  set(run,keepView=false){
+    this.map=run && !this.listOnly?layout(run):null
+    if(!keepView){this.zoom=1;this.pan=0}
+    this.resize()
+  }
+  context(canvas){
+    try{
+      const ctx=canvas.getContext('2d')
+      if(ctx && !ctx.isContextLost?.())return ctx
+    }catch{}
+    return null
+  }
+  unavailable(){
+    // Drop the map before the controller stops playback and clears the overlay.
+    this.map=null
+    this.onUnavailable()
+  }
+  resize(){
+    const w=this.w=this.el.clientWidth,h=this.h=this.el.clientHeight
+    this.dpr=window.devicePixelRatio||1
+    const scale=this.map && w && h?density(w,h,this.dpr,this.preset):0
+    const width=Math.floor(w*scale),height=Math.floor(h*scale)
+    const layers=[this.base,this.lights]
+    try{
+      // Shrink before expanding. A portrait-to-landscape transition must
+      // never allocate new width × old height, even for one assignment.
+      for(const canvas of layers){
+        if(canvas.width>width)canvas.width=width
+        if(canvas.height>height)canvas.height=height
+      }
+      for(const canvas of layers){
+        if(canvas.width<width)canvas.width=width
+        if(canvas.height<height)canvas.height=height
+        if(width && height){
+          const ctx=this.context(canvas)
+          if(!ctx)return this.unavailable()
+          ctx.setTransform(scale,0,0,scale,0,0)
+        }
+      }
+    }catch(error){
+      if(!this.map)throw error
+      return this.unavailable()
+    }
+    this.mb=(this.base.width*this.base.height*8/1048576).toFixed(1)
+    this.paint()
+  }
+  paint(){
+    if(!this.map || !this.base.width || !this.base.height){this.nodes=[];this.links=[];this.sparse=false;this.extent=0;return}
+    const {w,h,map,zoom}=this
+    const step=Math.max(140,Math.min(290,(w-174)/Math.max(1,map.columns-1)))*zoom
+    this.extent=Math.max(0,(map.columns-1)*step+168-w)
+    this.pan=clamp(this.pan,0,this.extent)
+    const start=this.extent?84-this.pan:(w-(map.columns-1)*step)/2
+    const dy=(h-24)/Math.max(2.35,map.rows)
+    const r=this.r=Math.min(48,dy*.288,step*.285,(dy-(dy>112?54:24))/2.35)
+    const g=this.context(this.base)
+    if(!g)return this.unavailable()
+    g.clearRect(0,0,w,h)
+    for(const n of map.nodes){
+      n.x=start+n.col*step;n.y=h*.5-12+n.row*dy
+    }
+    const p=profiles[this.preset]
+    this.nodes=map.nodes.filter(n=>n.x>=-90&&n.x<=w+90)
+    const links=map.links.filter(({a,b})=>a.x<w+50 && b.x>=-50)
+    this.links=links.length<=160?links:links.filter(l=>l.b.x<w+50)
+    this.sparse=this.links.length!==links.length
+    for(const l of this.links){
+      const {a,b}=l,x=(a.x+b.x)/2
+      l.path=new Path2D()
+      l.path.moveTo(a.x,a.y);l.path.bezierCurveTo(x,a.y,x,b.y,b.x,b.y)
+      tube(g,l,Math.min(r/34,1))
+    }
+    g.textAlign='center';g.textBaseline='middle'
+    for(const n of this.nodes){
+      const {x,y,e}=n
+      const size=r*(e.phase==='work' && map.rows<4?1.14:1)
+      n.size=size
+      chip(g,n,size,p)
+      const mark=this.marks?.get(e.order)
+      if(mark)badge(g,x,y,size,mark,e.order,dy)
+      const text=e.name
+      const max=Math.min(172,step-9)
+      g.font='600 '+(r<26?12:15)+'px "Segoe UI",sans-serif'
+      const label=g.measureText(text).width>max?text.slice(0,Math.floor(max/9)-1)+'…':text
+      const baseline=y+size+(r<26?11:21)
+      g.lineWidth=4;g.lineJoin='round';g.strokeStyle='#f3f7fbea'
+      g.strokeText(label,x,baseline,max);g.fillStyle='#112437';g.fillText(label,x,baseline,max)
+      if(e.ms!==null && dy>112){
+        g.font='13px Consolas, monospace';g.fillStyle='#40576e'
+        g.fillText((e.status==='error'?'! ':'')+e.ms+' ms',x,baseline+19,max)
+      }
+    }
+  }
+  reveal(i){
+    if(!this.map)return
+    const n=this.map.nodes.find(n=>n.e.order===i)
+    if(n && (n.x<62 || n.x>this.w-62)){
+      this.pan+=n.x-this.w*.5;this.paint()
+    }
+  }
+  overlay(i,t=1,motion=false){
+    if(!this.map || !this.lights.width || !this.lights.height)return
+    const g=this.context(this.lights),p=profiles[this.preset]
+    if(!g)return this.unavailable()
+    g.clearRect(0,0,this.w,this.h)
+    const selected=this.nodes.find(n=>n.e.order===i)
+    if(selected){
+      const {x,y,size,e}=selected,c=color(e)
+      g.beginPath();g.arc(x,y,size+5,0,Math.PI*2)
+      g.strokeStyle=c;g.lineWidth=1.6;g.stroke()
+      if(p.halo){
+        const r=size*1.52
+        disc(g,x,y,r,stops(g.createRadialGradient(x,y,size*.55,x,y,r),[c+'00',c+'46',c+'00']))
+      }
+    }
+    if(!motion)return
+    if(selected){
+      const {x,y,size}=selected
+      const glow=Math.sin(t*Math.PI)
+      disc(g,x,y,size*.73,'rgba(255,255,255,'+(.34*glow)+')')
+    }
+    for(const link of this.links){
+      if(link.b.e.order!==i)continue
+      const c=color(link.b.e)
+      for(let j=p.particles-1;j>=0;j--){
+        const [x,y]=at(link,Math.max(0,t-j*.021)),f=1-j/p.particles
+        if(p.halo && j===0){
+          const r=p.halo===2?34:19
+          disc(g,x,y,r,stops(g.createRadialGradient(x,y,0,x,y,r),['white',c+'90',c+'00']))
+        }
+        disc(g,x,y,Math.max(1.5,this.r*.135*f),j?c:'#ffffff')
+      }
+    }
+  }
+}
+
+// Local, non-musical sound effects. No samples, microphone, storage or network.
+// Both mono loops use 384,000 bytes of PCM together, regardless of trace size.
+const sampleRate=24000
+function texture(kind){
+  if(kind!=='water' && kind!=='arc')throw Error('Unknown texture')
+  const pcm=new Float32Array(sampleRate*2)
+  let seed=38127
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  let low=0,mid=0,slow=0,spark=0,phase=0
+  for(let i=0;i<pcm.length;i++){
+    const t=i/sampleRate,white=rand()*2-1
+    low+=.032*(white-low)
+    mid+=.36*(white-mid)
+    slow+=.005*(white-slow)
+    if(kind==='water'){
+      // Low rush with rippling, brighter eddies.
+      pcm[i]=(low-slow+.21*(mid-low))*(.87+.13*Math.cos(t*9)+.09*Math.sin(t*21))
+    }else{
+      // An uneven electrical arc with tiny sputtering discharges.
+      if(rand()<.0028)spark=.4+rand()*.6
+      spark*=.986
+      phase+=(92+slow*148+spark*49)*2*Math.PI/sampleRate
+      const buzz=.08*Math.tanh(4*Math.sin(phase))
+      pcm[i]=buzz+(.10+spark*.53)*(white-mid)+(.09+spark*.27)*(mid-low)
+    }
+  }
+  if(kind==='water'){
+    for(let n=0;n<148;n++){
+      const at=Math.floor(rand()*(pcm.length-3200))
+      const pitch=(290+2400*rand()**2)*2*Math.PI/sampleRate
+      const size=.04+.105*rand()
+      for(let j=0;j<3200;j++){
+        const life=j/550
+        pcm[at+j]+=size*Math.sin(j*pitch*(1+.042*life))*Math.min(1,j/55)*Math.exp(-life)
+      }
+    }
+  }
+  // Soften the loop seam and bound the summed peak of overlapping fades.
+  for(let i=0;i<pcm.length;i++){
+    pcm[i]=.6*Math.tanh(1.7*pcm[i])*Math.min(1,i/96,(pcm.length-i-1)/96)
+  }
+  return pcm
+}
+
+function cueKind(event,theme,routing){
+  const phase=event.status==='error'?'error':event.phase
+  return routing[phase]||theme
+}
+
+// Shared by real-time playback and the offline rendering tests.
+const rhythms={
+  repeat:{kind:'water',beats:2,span:.36,rate:1.35},
+  burst:{kind:'arc',beats:3,span:.33,rate:1.15},
+  gap:{kind:'water',beats:1,span:.6,rate:.65},
+  quiet:{kind:'arc',beats:2,span:.68,rate:.55}
+}
+function pipeVoice(ctx,master,buffer,kind,rate,seconds,pan,offset,signal){
+  const start=ctx.currentTime,span=Math.max(.08,Math.min(1.6,seconds))
+  const src=ctx.createBufferSource(),gain=ctx.createGain(),stereo=ctx.createStereoPanner()
+  src.buffer=buffer;src.loop=true
+  src.playbackRate.value=rate
+  const envelope=gain.gain
+  envelope.setValueAtTime(0,start)
+  if(signal){
+    const step=span/signal.beats
+    for(let i=0;i<signal.beats;i++){
+      const t=start+step*i
+      envelope.setValueAtTime(0,t)
+      envelope.linearRampToValueAtTime(.92,t+.012)
+      envelope.linearRampToValueAtTime(0,t+step*.68)
+    }
+    if(signal===rhythms.gap)src.playbackRate.linearRampToValueAtTime(.35,start+span)
+  }else{
+    envelope.linearRampToValueAtTime(1,start+Math.min(span/3,kind==='water'?.055:.009))
+    envelope.linearRampToValueAtTime(kind==='water'?.80:.30,start+span*.85)
+    envelope.linearRampToValueAtTime(0,start+span+.045)
+  }
+  stereo.pan.setValueAtTime(-.44,start)
+  stereo.pan.linearRampToValueAtTime(pan,start+span)
+  src.connect(gain).connect(stereo).connect(master)
+  src.start(start,offset)
+  src.stop(start+span+.05)
+  return src
+}
+
+class PipeSound{
+  constructor(onError){
+    this.onError=onError
+    this.voices=new Set()
+    this.cache=new Map()
+    this.routing={}
+    this.theme='water'
+    this.mode='flow'
+    this.alertUntil=0
+    this.rate=1
+    this.volume=.25
+    this.last=-Infinity
+    this.sequence=0
+  }
+  enable(){
+    try{
+      const ctx=this.ctx=new AudioContext({latencyHint:'interactive'})
+      this.master=ctx.createGain()
+      this.master.gain.value=this.volume*.48
+      this.master.connect(ctx.destination)
+      ctx.resume().then(()=>{
+        if(this.ctx===ctx && !this.voices.size)this.rest()
+      },()=>this.failedContext(ctx))
+    }catch{this.fail()}
+  }
+  fail(){
+    this.close();this.onError()
+  }
+  level(value){
+    this.volume=value
+    if(this.master)this.master.gain.setTargetAtTime(value*.48,this.ctx.currentTime,.012)
+  }
+  rest(){
+    clearTimeout(this.timer)
+    const ctx=this.ctx
+    if(ctx)this.timer=setTimeout(()=>{
+      if(ctx===this.ctx && !this.voices.size)ctx.suspend().catch(()=>this.failedContext(ctx))
+    },250)
+  }
+  failedContext(ctx){
+    if(ctx===this.ctx)this.fail()
+  }
+  stop(){
+    this.alertUntil=0
+    this.last=-Infinity
+    for(const src of this.voices){
+      src.onended=null;src.stop();src.disconnect()
+    }
+    this.voices.clear();this.rest()
+  }
+  close(){
+    this.stop();clearTimeout(this.timer)
+    const ctx=this.ctx
+    this.ctx=null;this.master=null;this.cache.clear()
+    if(ctx)ctx.close().catch(()=>{})
+  }
+  play(event,seconds,force=false,marker){
+    const ctx=this.ctx
+    if(!ctx || !this.volume || document.hidden)return
+    const signal=this.mode==='flow'?null:rhythms[marker]
+    if(this.mode==='alerts' && !signal && event.phase!=='preview')return
+    if(!signal && this.voices.size && ctx.currentTime<this.alertUntil)return
+    const routed=cueKind(event,this.theme,this.routing)
+    if(routed==='mute')return
+    const kind=signal?.kind||routed
+    if(!signal && !force && ctx.currentTime-this.last<.065 && this.voices.size)return
+    if(signal){
+      this.stop()
+      this.alertUntil=ctx.currentTime+signal.span
+    }
+    try{
+      clearTimeout(this.timer)
+      // Also cancel a pending suspension if playback restarts across the idle boundary.
+      ctx.resume().catch(()=>this.failedContext(ctx))
+      if(!this.cache.has(kind)){
+        const pcm=texture(kind)
+        const buffer=ctx.createBuffer(1,pcm.length,sampleRate)
+        buffer.copyToChannel(pcm,0)
+        this.cache.set(kind,buffer)
+      }
+      if(this.voices.size>=2){
+        const oldest=this.voices.values().next().value
+        oldest.onended=null;oldest.stop();oldest.disconnect();this.voices.delete(oldest)
+      }
+      const pan=event.after.length>1?.12:.44
+      const src=pipeVoice(ctx,this.master,this.cache.get(kind),kind,signal?.rate??this.rate,
+        signal?.span??seconds,pan,(this.sequence++*.38197)%2,signal)
+      this.last=ctx.currentTime
+      this.voices.add(src)
+      src.onended=()=>{
+        this.voices.delete(src);src.disconnect()
+        if(!this.voices.size)this.rest()
+      }
+    }catch{this.failedContext(ctx)}
+  }
+}
+
+// No sound during calibration, loading or seeking.
+function soundControls($,colors){
+  const sound=new PipeSound(()=>audioUI(false,'Sound unavailable. Visual playback is still available.'))
+  function audioUI(on,message='Optional · Synthesized on this device'){
+    $('audio').setAttribute('aria-pressed',String(on))
+    $('audioState').textContent=on?'On':'Off'
+    $('mix').hidden=!on
+    $('audioNote').hidden=on
+    $('audioNote').textContent=message
+    if(!on){
+      $('routes').hidden=true
+      $('routing').setAttribute('aria-expanded','false')
+    }
+  }
+  $('audio').onclick=()=>{
+    if(sound.ctx){sound.close();audioUI(false)}
+    else{audioUI(true);sound.enable()}
+  }
+  $('theme').onchange=e=>{sound.stop();sound.theme=e.target.value}
+  $('sonify').onchange=e=>{sound.stop();sound.mode=e.target.value}
+  $('volume').oninput=e=>{
+    sound.level(+e.target.value/100)
+    $('volValue').textContent=e.target.value+'%'
+  }
+  $('tempo').oninput=e=>{
+    sound.rate=+e.target.value/100
+    $('rateValue').textContent=sound.rate.toFixed(2)+'×'
+  }
+  $('listen').onclick=()=>{
+    sound.stop()
+    sound.play({phase:'preview',after:[]},1,true)
+  }
+  $('routing').onclick=()=>{
+    $('routes').hidden=!$('routes').hidden
+    $('routing').setAttribute('aria-expanded',String(!$('routes').hidden))
+  }
+  for(const [key,c] of Object.entries(colors)){
+    const label=document.createElement('label'),dot=document.createElement('i'),choice=document.createElement('select')
+    dot.style.setProperty('--color',c)
+    choice.append(new Option('Default',''),new Option('Water','water'),new Option('Electricity','arc'),new Option('Silent','mute'))
+    choice.setAttribute('aria-label',key[0].toUpperCase()+key.slice(1))
+    choice.onchange=()=>{sound.stop();sound.routing[key]=choice.value}
+    label.append(dot,key[0].toUpperCase()+key.slice(1),choice)
+    $('routes').append(label)
+  }
+  window.addEventListener('pagehide',()=>{sound.close();audioUI(false)})
+  return sound
+}
+
+// Diagnostics use only the selected run. No wall clock is inferred for ordinal data.
+const moduleKey=e=>[e.kind||'',e.phase,e.file||'',e.name].join('|')
+function findSignals(run,{repeat=3,burst=6,gap=1000}={}){
+  const events=run.items,keys=events.map(moduleKey),timed=run.mode!=='ordinal'
+  const signals=[],windows=new Map()
+  let covered=events[0].start,coverIndex=0,repeatUntil=-1
+  for(let i=0;i<events.length;i++){
+    const e=events[i]
+    if(timed && gap && e.start-covered>=gap){
+      signals.push({kind:'gap',at:i,from:coverIndex,ms:e.start-covered})
+    }
+    if(e.end>=covered){covered=e.end;coverIndex=i}
+    if(timed && burst){
+      // A single marker at each threshold crossing in a rolling second.
+      const key=keys[i]
+      if(!windows.has(key))windows.set(key,{indices:[],head:0})
+      const w=windows.get(key)
+      while(w.head<w.indices.length && events[w.indices[w.head]].start<=e.start-1000)w.head++
+      if(w.indices.length-w.head<burst)w.open=null
+      w.indices.push(i)
+      const count=w.indices.length-w.head
+      if(count>=burst){
+        if(!w.open){
+          w.open={kind:'burst',at:i,from:w.indices[w.head],count}
+          signals.push(w.open)
+        }else w.open.count=Math.max(w.open.count,count)
+      }
+    }
+    if(repeat && i>repeatUntil){
+      // Smallest consecutive motif. The marker belongs to the event that
+      // confirmed the pattern, even when later arrivals lengthen it.
+      for(let width=1;width<=8 && width*repeat<=i+1;width++){
+        const from=i+1-width*repeat
+        if(from<=repeatUntil)continue
+        let j=from+width
+        while(j<=i && keys[j]===keys[j-width])j++
+        if(j<=i)continue
+        while(j<keys.length && keys[j]===keys[j-width])j++
+        const count=Math.floor((j-from)/width)
+        repeatUntil=from+count*width-1
+        signals.push({kind:'repeat',from,at:i,width,count})
+        break
+      }
+    }
+  }
+  return signals
+}
+
+// Only advancing, visible observations count toward live silence.
+// A quiet trace is evidence about the file, never proof the producer crashed.
+class QuietWatch{
+  reset(){this.since=null;this.reported=false}
+  sample(time,delay,progress,eligible){
+    if(!eligible || !delay){this.reset();return false}
+    if(progress || this.since==null){
+      this.since=time;this.reported=false
+    }
+    if(this.reported || time-this.since<delay)return false
+    this.reported=true
+    return true
+  }
+}
+
+function markerText(s,run){
+  if(s.kind==='gap')return 'Gap · '+Number(s.ms.toFixed(2))+' ms without recorded activity'
+  if(s.kind==='burst')return 'Burst · '+run.items[s.at].name+' · peak '+s.count+' starts in 1 s'
+  const names=run.items.slice(s.from,s.from+s.width).map(e=>e.name)
+  return 'Repeat · '+names.join(' → ')+' × '+s.count
+}
+
+
+
+
+
+const $=id=>document.getElementById(id)
+const stage=new Stage($('stage'),$('base'),$('lights'))
+const cap=/^#cap=(Eco|Studio|Ultra)$/.exec(location.hash)?.[1]||'Ultra'
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let runs=[],run,idx=0,raf=0,active=false,origin=0,progress=0,lastPaint=0
+let intent=0,epoch=0,timer=0,benchId=0,measuring=false,follow=false,sounded=-1
+const sound=soundControls($,colors)
+const say=msg=>$('status').textContent=msg
+const ms=x=>x===null?'—':x>=1000?(x/1000).toFixed(2)+' s':Number(x.toFixed(3))+' ms'
+function element(tag,value,cls){
+  const node=document.createElement(tag)
+  if(value!==undefined)node.textContent=value
+  if(cls)node.className=cls
+  return node
+}
+for(const [key,c] of Object.entries(colors)){
+  const s=element('span'),i=element('i')
+  i.style.setProperty('--color',c)
+  s.append(i,key[0].toUpperCase()+key.slice(1));$('legend').append(s)
+}
+const marks=new Map(),quietWatch=new QuietWatch()
+stage.marks=marks
+function settings(){
+  return {repeat:+$('repeat').value,burst:+$('burst').value,gap:+$('gap').value}
+}
+// One Tab stop per collection. A live reorder can change positions while
+// the user is navigating, so preserve the focused technical ID, not its index.
+function tabStop(list,target){
+  const previous=list.querySelector('button[tabindex="0"]')
+  if(previous && previous!==target)previous.tabIndex=-1
+  if(target)target.tabIndex=0
+}
+function replaceChoices(list,frag){
+  const active=list.contains(document.activeElement)?document.activeElement.dataset.key:null
+  list.replaceChildren(frag)
+  const restored=active?Array.from(list.children).find(b=>b.dataset.key===active):null
+  tabStop(list,restored||list.querySelector('[aria-current=true]')||list.firstElementChild)
+  if(restored){
+    restored.focus({preventScroll:true})
+    const offset=restored.getBoundingClientRect().top-list.getBoundingClientRect().top
+    if(offset<0 || offset+restored.offsetHeight>list.clientHeight)list.scrollTop+=offset-20
+  }
+}
+for(const id of ['timeline','signals','files']){
+  const list=$(id)
+  list.onfocusin=e=>{
+    if(e.target.parentNode===list)tabStop(list,e.target)
+  }
+  list.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.parentNode!==list)return
+    let next
+    switch(e.key){
+      case 'ArrowDown':case 'ArrowRight':next=e.target.nextElementSibling;break
+      case 'ArrowUp':case 'ArrowLeft':next=e.target.previousElementSibling;break
+      case 'Home':next=list.firstElementChild;break
+      case 'End':next=list.lastElementChild;break
+      default:return
+    }
+    e.preventDefault()
+    next?.focus()
+  }
+}
+function scan(){
+  marks.clear()
+  const signals=run?findSignals(run,settings()):[]
+  const frag=document.createDocumentFragment()
+  for(const s of signals){
+    const button=element('button')
+    button.dataset.at=s.at
+    button.dataset.kind=s.kind
+    button.dataset.key=s.kind+':'+run.items[s.at].id
+    button.tabIndex=-1
+    button.style.setProperty('--flag',markerColors[s.kind])
+    button.append(element('b','#'+(s.at+1)),element('span',markerText(s,run)))
+    button.onclick=()=>{
+      jump(s.at)
+      sound.play(run.items[s.at],.28,true,s.kind)
+    }
+    frag.append(button)
+    // Keep every finding in the inspector. Use one sound for coincident markers.
+    if(!marks.has(s.at))marks.set(s.at,s.kind)
+  }
+  replaceChoices($('signals'),frag)
+  $('signalCount').textContent=!run?'':signals.length+' marker'+(signals.length===1?'':'s')
+  $('diagnosticNote').textContent=!run?'':
+    signals.length?'Select a marker to inspect the event. Patterns can be intentional.':
+    'No markers at current thresholds.'
+}
+function resetQuiet(){
+  quietWatch.reset()
+  $('quietNote').hidden=true
+  $('quietNote').textContent=''
+}
+function observeFile(progress){
+  const delayMs=+$('quiet').value
+  const last=runs.at(-1)?.items.at(-1)
+  if(!last || runs.at(-1)?.incomplete || !follow || document.hidden){
+    resetQuiet();return
+  }
+  if(progress)resetQuiet()
+  if(quietWatch.sample(performance.now(),delayMs,progress,true)){
+    $('quietNote').hidden=false
+    $('quietNote').textContent='Quiet file · No new complete events for at least '+(delayMs/1000)+' s. The producer may be idle or finished.'
+    if(!active && sound.mode!=='flow')sound.play({phase:'quiet',after:[]},.4,true,'quiet')
+  }
+}
+$('tune').onclick=()=>{
+  $('limits').hidden=!$('limits').hidden
+  $('tune').setAttribute('aria-expanded',String(!$('limits').hidden))
+}
+$('quiet').onchange=resetQuiet
+for(const key of ['repeat','gap','burst'])$(key).onchange=()=>{
+  stop();scan()
+  if(run){stage.paint();drawRows();focus(idx,false)}
+}
+function describe(){
+  if(stage.listOnly){
+    $('profile').textContent='List only · Drawing surfaces released'
+    return
+  }
+  if(measuring){
+    $('profile').textContent='Checking frame time…'
+    return
+  }
+  $('profile').textContent=($('quality').value==='Auto' && cap!=='Ultra'?'Auto cap '+cap+' · ':'')+stage.preset+' · ≤'+profiles[stage.preset].fps+' fps · '+stage.mb+' MiB canvas'+(stage.sparse?' · dense links simplified':'')
+}
+const frameBudget=new FrameBudget()
+function adapt(delta){
+  if(stage.listOnly)return
+  const next=frameBudget.observe(stage.preset,delta,$('quality').value==='Auto' && !measuring)
+  if(next!==stage.preset)quality(next)
+}
+function quality(mode){
+  stage.preset=mode;stage.resize();stage.overlay(idx);describe()
+}
+function setListMode(enabled){
+  if(stage.listOnly===enabled)return
+  stop()
+  stage.listOnly=enabled
+  for(const id of ['stage','drawingTools','panTools'])$(id).hidden=enabled
+  $('diagram').textContent=enabled?'↑ Back to event':'↑ Back to diagram'
+  stage.set(run)
+  syncScaleWatch()
+  if(run){metrics();focus(idx)}
+}
+function graphicsLost(){
+  $('graphicsNotice').textContent='Drawing unavailable. Use the event list or choose a graphics preset to retry.'
+  $('quality').value='list'
+  calibrate()
+}
+stage.onUnavailable=graphicsLost
+for(const canvas of [stage.base,stage.lights])canvas.addEventListener('contextlost',()=>{
+  if(!stage.listOnly)graphicsLost()
+})
+function calibrate(){
+  stop()
+  const key=++benchId
+  const list=$('quality').value==='list'
+  if(!list && !canDraw())return graphicsLost()
+  if(!list)$('graphicsNotice').textContent=''
+  setListMode(list)
+  if(stage.listOnly){
+    measuring=false
+    $('profile').removeAttribute('title')
+    describe()
+    return
+  }
+  measuring=Boolean(run && !reduced.matches && $('quality').value==='Auto')
+  $('profile').removeAttribute('title')
+  if($('quality').value!=='Auto')return quality($('quality').value)
+  quality('Eco')
+  if(!measuring || document.hidden)return
+  let prev=0
+  const samples=[]
+  function sampleFrame(t){
+    if(key!==benchId || !run || document.hidden)return
+    if(prev)samples.push(t-prev)
+    prev=t
+    // Probe the real viewport with representative paint work, no data leaves the tab.
+    if(samples.length%4===0)stage.paint()
+    // Never draw a pretend transition over a selection, replay or live pulse.
+    if(!raf)stage.overlay(idx)
+    if(samples.length<20)return requestAnimationFrame(sampleFrame)
+    measuring=false
+    const p90=samples.sort((a,b)=>a-b)[17]
+    const chosen=tier(p90,navigator.deviceMemory||4,navigator.hardwareConcurrency||4,reduced.matches)
+    quality(profiles[chosen].fps>profiles[cap].fps?cap:chosen)
+    $('profile').title='Auto ceiling '+cap+'. Frame interval p90 '+p90.toFixed(1)+' ms. Canvas figure covers two RGBA surfaces only.'
+  }
+  requestAnimationFrame(sampleFrame)
+}
+// Transport controls own playback only. Auto has its own lifecycle.
+function stop(){
+  sound.stop()
+  $('listen').disabled=false
+  active=false;cancelAnimationFrame(raf);raf=0
+  $('play').textContent='▶';$('play').setAttribute('aria-pressed','false')
+  stage.overlay(idx);describe()
+}
+function drawRows(){
+  const list=$('timeline')
+  if(!run)return
+  const q=$('filter').value.toLowerCase().trim(),frag=document.createDocumentFragment()
+  for(const e of run.items){
+    if(![e.name,e.file||'',e.kind||'',e.id,e.phase,e.status].join(' ').toLowerCase().includes(q))continue
+    const btn=element('button',undefined,'event')
+    btn.dataset.order=e.order
+    btn.dataset.key=e.id
+    btn.tabIndex=-1
+    if(marks.has(e.order)){
+      btn.classList.add('flag')
+      btn.style.setProperty('--flag',markerColors[marks.get(e.order)])
+    }
+    btn.setAttribute('aria-current',String(idx===e.order))
+    btn.onclick=()=>jump(e.order)
+    const name=(e.status==='error'?'! ':'')+(e.kind && e.name!==e.kind?e.kind+' · ':'')+e.name
+    btn.title=name+(e.file?' / '+e.file:'')
+    const track=element('span',undefined,'track'),bar=element('b')
+    const base=(e.start-run.start)/(run.elapsed||1)
+    bar.style.left=(base*100)+'%';bar.style.width=(100*(e.ms||0)/(run.elapsed||1))+'%'
+    bar.style.setProperty('--color',color(e));track.append(bar)
+    btn.append(element('span',name,'label'),track,element('span',ms(e.ms??e.start),'time'))
+    frag.append(btn)
+  }
+  replaceChoices(list,frag)
+  $('matches').textContent=q?list.childElementCount+' of '+run.items.length+' events':''
+  $('keys').hidden=!list.childElementCount
+  if(!list.childElementCount)list.textContent='No matching events.'
+}
+function coverage(){
+  $('coverage').textContent=run?.incomplete?'Incomplete capture · Only recorded spans are shown.':''
+}
+function metrics(){
+  coverage()
+  const spans=run.mode==='spans'
+  const unknown=spans?run.items.filter(e=>e.status==='observed').length:0
+  const outcomes=unknown===run.items.length?['Errors','Unknown']
+    :unknown?['Errors / unknown',run.errors+' / '+unknown]:['Errors',run.errors]
+  const metrics=[
+    ['Elapsed',ms(run.elapsed)],['Spans',run.items.length],['Active union',ms(run.busy)],outcomes
+  ]
+  $('summary').replaceChildren(...metrics.map(([label,value])=>{
+    const d=element('div',undefined,'metric')
+    d.append(element('small',label),element('strong',value));return d
+  }))
+  $('chartTitle').textContent=spans?'Span durations':'Observed offsets'
+  $('filesTitle').textContent=run.files.length?'Files · calls / inclusive time':''
+  const files=document.createDocumentFragment()
+  for(const f of run.files){
+    const btn=element('button',undefined,'event')
+    btn.append(element('span',(f.errors?'! ':'')+f.name,'label'),element('span','×'+f.count),element('span',ms(f.total),'time'))
+    btn.title='Inspect longest span in '+f.name
+    btn.onclick=()=>jump(f.focus)
+    btn.dataset.key=f.name
+    btn.tabIndex=-1
+    files.append(btn)
+  }
+  replaceChoices($('files'),files)
+  $('hint').textContent='Edges follow declared links. File totals can overlap.'
+  if(stage.extent)$('hint').textContent+=' Drag to pan.'
+  $('pan').hidden=!stage.extent
+  $('pan').max=stage.extent;$('pan').value=stage.pan
+}
+function focus(i,reveal=true){
+  idx=i
+  for(const b of $('signals').querySelectorAll('[aria-current=true]'))b.removeAttribute('aria-current')
+  for(const b of $('signals').querySelectorAll('[data-at="'+i+'"]'))b.setAttribute('aria-current','true')
+  const e=run.items[i]
+  $('count').textContent=(idx+1)+' / '+run.items.length
+  $('seek').value=idx
+  $('seek').setAttribute('aria-valuetext',(idx+1)+' of '+run.items.length+' · '+e.name)
+  $('diagram').hidden=false
+  $('selection').hidden=false
+  $('selection').style.setProperty('--color',color(e))
+  $('eventName').textContent=e.name
+  $('eventInfo').textContent=[e.status==='error'?'Error':e.kind||e.phase,e.ms===null?'':ms(e.ms)].filter(Boolean).join(' · ')
+  $('prev').disabled=!i;$('next').disabled=i===run.items.length-1
+  const row=$('timeline').querySelector('[data-order="'+i+'"]')
+  $('timeline').querySelector('[aria-current=true]')?.setAttribute('aria-current','false')
+  if(row){
+    row.setAttribute('aria-current','true')
+    if(!$('timeline').contains(document.activeElement))tabStop($('timeline'),row)
+    if(reveal && (!$('timeline').contains(document.activeElement)||row===document.activeElement)){
+      const offset=row.getBoundingClientRect().top-$('timeline').getBoundingClientRect().top
+      if(offset<0 || offset+row.offsetHeight>$('timeline').clientHeight)$('timeline').scrollTop+=offset-60
+    }
+  }
+  const lines=[e.kind||e.phase,e.file?e.file+(e.line?':'+e.line:''):'',e.status==='error'?'Error':e.status==='observed'?'Outcome unknown':'']
+  lines.push('Start '+ms(e.start))
+  if(e.ms!==null)lines.push('Duration '+ms(e.ms))
+  const detail=$('detail')
+  const readingLink=detail.contains(document.activeElement)
+  detail.replaceChildren(element('strong',e.name),lines.filter(Boolean).join(' · '))
+  if(e.after.length){
+    const parents=element('div',e.kind?'Previous event':'Linked from','parents')
+    for(const id of e.after){
+      const parent=run.ids.get(id)
+      const link=element('button','#'+(parent.order+1)+' · '+parent.name)
+      link.onclick=()=>{jump(parent.order);$('inspector').focus()}
+      parents.append(link)
+    }
+    detail.append(parents)
+  }
+  if(readingLink)$('inspector').focus({preventScroll:true})
+  if(reveal)stage.reveal(i)
+  stage.overlay(i);$('pan').value=stage.pan
+}
+function jump(i){
+  if(!run)return
+  stop();progress=0;focus(Math.max(0,Math.min(run.items.length-1,i)))
+}
+function replay(){
+  if(!run||active)return stop()
+  stop()
+  if(idx===run.items.length-1){progress=0;focus(0)}
+  active=true;origin=lastPaint=0;sounded=-1
+  $('listen').disabled=true
+  $('play').textContent='Ⅱ';$('play').setAttribute('aria-pressed','true')
+  if(idx===0 && !progress)sound.play(run.items[0],.12)
+  raf=requestAnimationFrame(tick)
+}
+function tick(t){
+  if(!active)return
+  raf=requestAnimationFrame(tick)
+  const target=1000/profiles[stage.preset].fps
+  if(!origin)origin=t
+  const delta=t-lastPaint
+  if(lastPaint && delta<target-1)return
+  adapt(lastPaint?t-lastPaint:0)
+  lastPaint=t
+  // Preserve the fraction of this edge across pauses and speed changes.
+  let elapsed=t-origin
+  origin=t
+  const rate=$('speed').value
+  let i=idx,d=0
+  while(i+1<run.items.length){
+    const gap=run.items[i+1].start-run.items[i].start
+    d=rate==='guided'?Math.min(1600,540+gap*.2):gap/Number(rate)
+    if(i===idx)elapsed+=d*progress
+    if(elapsed<d)break
+    elapsed-=d;i++
+  }
+  progress=i===run.items.length-1?0:elapsed/d
+  let crossed
+  for(let n=idx+1;n<=i;n++)if(marks.has(n))crossed=n
+  if(i!==idx)focus(i)
+  if(i===run.items.length-1){
+    const skipped=sounded!==i
+    stop()
+    // A group of simultaneous spans can finish in a single frame.
+    if(crossed!==undefined && sound.mode!=='flow')sound.play(run.items[crossed],.14,true,marks.get(crossed))
+    else if(skipped)sound.play(run.items[i],.14)
+    return
+  }
+  if(crossed!==undefined && sound.mode!=='flow')sound.play(run.items[crossed],.14,true,marks.get(crossed))
+  stage.reveal(i+1);$('pan').value=stage.pan
+  if(!reduced.matches)stage.overlay(i+1,progress,true)
+  if(sounded!==i+1){
+    sound.play(run.items[i+1],(d-elapsed)/1000,sounded===-1)
+    sounded=i+1
+  }
+}
+
+function resetFilter(){
+  // Setting an already empty value can preserve native undo across traces.
+  const old=$('filter'),focused=document.activeElement===old
+  const fresh=old.cloneNode(false)
+  fresh.value=''
+  fresh.oninput=drawRows
+  old.replaceWith(fresh)
+  if(focused)fresh.focus({preventScroll:true})
+}
+function selectRun(n,live=false,arrival,continuing=false){
+  stop();progress=0
+  run=runs[n];idx=live?(arrival??run.latest.order):0
+  $('runs').value=n
+  $('seek').max=run.items.length-1
+  $('speed').disabled=false
+  if(!continuing)resetFilter()
+  scan();stage.set(run,continuing);drawRows();metrics();focus(idx)
+  syncScaleWatch()
+  for(const id of ['seek','play','export','runs','filter'])$(id).disabled=false
+  $('play').disabled=run.items.length===1
+  if(!live)calibrate()
+  else describe()
+}
+function load(data,name,live=false,newSource=false){
+  const first=newSource || !run
+  const next=data.at(-1)
+  // The timeline uses start times. Follow and sonify only newly received
+  // events, in producer order, even when a sibling finishes out of order.
+  const previous=live&&!first?runs.at(-1):null
+  const prior=previous?.id===next.id?previous:null
+  const arrivals=live && !first?next.items.filter(e=>{
+    const old=prior?.ids.get(e.id)
+    return !old || old.kind!==e.kind || old.name!==e.name
+  }).sort((a,b)=>a.index-b.index):[]
+  const untouched=prior && !arrivals.length && prior.items.length===next.items.length
+  if(untouched && follow && run===prior){
+    // Another run grew. Keep the current selection, zoom and playback.
+    prior.incomplete=next.incomplete
+    coverage()
+    data[data.length-1]=prior
+    runs=data
+    return
+  }
+  runs=data;$('source').textContent=name
+  $('runs').replaceChildren(...data.map((r,i)=>new Option(r.id,i)))
+  selectRun(live?data.length-1:0,live,arrivals.at(-1)?.order,Boolean(prior && prior===run))
+  if(first&&live)calibrate()
+  else if(live && arrivals.length && !document.hidden){
+    if(sound.mode!=='flow'){
+      const recent=arrivals.findLast(e=>marks.has(e.order))
+      if(recent)sound.play(recent,.35,true,marks.get(recent.order))
+    }
+    if(stage.listOnly || reduced.matches){
+      sound.play(run.items[idx],.35)
+      return
+    }
+    // Highlight the most recent arrivals in a burst, retain every event for replay.
+    const burst=arrivals.slice(-5),begin=performance.now()
+    let last=0,heard=-1
+    function pulse(now){
+      const f=(now-begin)/680
+      if(f>=1){stage.overlay(idx);raf=0;return}
+      if(now-last>1000/profiles[stage.preset].fps){
+        adapt(last?now-last:0)
+        last=now
+        const progress=Math.max(0,f)*burst.length
+        const target=burst[Math.floor(progress)].order
+        stage.overlay(target,progress%1,true)
+        if(heard!==target){
+          heard=target;sound.play(run.items[target],.68/burst.length)
+        }
+      }
+      raf=requestAnimationFrame(pulse)
+    }
+    raf=requestAnimationFrame(pulse)
+  }
+}
+function disconnect(cancelPending=true){
+  if(cancelPending)++intent
+  ++epoch;clearTimeout(timer);follow=false;resume=()=>{}
+  resetQuiet()
+  updateFollowLabel()
+  stop()
+}
+function clear(){
+  ++benchId;measuring=false;$('profile').removeAttribute('title')
+  disconnect();runs=[];run=null;idx=0;drag=null
+  coverage();scan();stage.set(null);describe()
+  syncScaleWatch()
+  $('diagram').hidden=true
+  $('selection').hidden=true
+  $('keys').hidden=true
+  $('seek').removeAttribute('aria-valuetext')
+  $('seek').max=0
+  $('chartTitle').textContent='Timeline'
+  for(const id of ['count','hint','summary','timeline','files','detail','filesTitle','eventName','eventInfo','matches'])$(id).replaceChildren()
+  $('runs').replaceChildren();resetFilter();$('seek').value=0
+  $('pan').max=0;$('pan').value=0
+  $('source').textContent='Local viewer';$('empty').hidden=false;$('pan').hidden=true
+  for(const id of ['prev','next','seek','play','export','runs','speed','filter'])$(id).disabled=true
+  say('')
+}
+function useTrace(data,name,live,newSource=false){
+  $('empty').hidden=true
+  load(data,name,live,newSource)
+}
+function demo(){
+  disconnect();say('');useTrace(parse(sample),'Demo · Synthetic trace',false)
+}
+function fail(err){
+  const reason=err?.constructor===Error && /^(Invalid|Empty|Missing|File |Too many|Unknown|Unexpected|Duplicate)/.test(err.message)?err.message:'File unavailable'
+  say(reason+'. Open a valid .jsonl or .ndjson file up to 2 MiB.')
+}
+async function readTrace(file,stream=false){
+  if(!file || file.size>MAX_BYTES || !/\.(ndjson|jsonl)$/i.test(file.name))throw Error('Invalid file')
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer(),{stream})
+  return [raw,'spans']
+}
+// A selection request and the active reader have separate lifetimes. Validate
+// the candidate before taking over. Clear and newer choices invalidate both
+// late reads and delayed replies from the native picker.
+async function openTrace(file,request=++intent){
+  if(!file)return
+  try{
+    const [raw,mode]=await readTrace(file)
+    if(request!==intent)return
+    const data=parse(raw,mode)
+    disconnect();say('');useTrace(data,'Local file · '+mode,false)
+  }catch(e){if(request===intent)fail(e)}
+}
+async function watch(handle,request){
+  let key,previous='',busy=false,stamp='',waiting=true,skipped=0
+  const stale=()=>key===undefined ? request!==intent : key!==epoch || document.hidden
+  async function poll(){
+    if(busy || stale())return
+    busy=true
+    try{
+      const file=await handle.getFile()
+      const current=file.lastModified+'-'+file.size
+      if(stale())return
+      // Coarse timestamps can hide a replacement with the same byte count.
+      // Revalidate the committed prefix every fifth unchanged visible poll.
+      if(current===stamp && ++skipped<5){
+        if(!waiting)observeFile(false)
+        return
+      }
+      const [raw,mode]=await readTrace(file,true)
+      if(stale())return
+      const next=append(previous,raw,mode)
+      if(key===undefined){
+        // An empty but valid stream can be followed while the old snapshot
+        // remains available. Do not mix the two runs, even with identical IDs.
+        disconnect();key=epoch
+        follow=true;resume=poll
+        $('follow').textContent='Stop following'
+        $('source').textContent=run?'Waiting · Previous snapshot':'Waiting · Local file'
+        say('Waiting for a complete line…')
+      }
+      stamp=current;skipped=0
+      const advanced=Boolean(next && next.runs.length && next.complete.slice(previous.length).trim())
+      if(next)previous=next.complete
+      if(advanced){
+        useTrace(next.runs,'Live · Local file',true,waiting)
+        waiting=false;say('')
+      }
+      if(!waiting)observeFile(advanced)
+    }catch(e){
+      if(key===undefined){
+        if(request===intent)fail(e)
+      }else if(epoch===key){
+        disconnect(false)
+        $('source').textContent=run?'Stopped · Last valid snapshot':'Stopped · No snapshot'
+        fail(e)
+      }
+    }finally{
+      busy=false
+      if(epoch===key && !document.hidden)timer=setTimeout(poll,1000)
+    }
+  }
+  await poll()
+}
+let resume=()=>{}
+function workspaceSnapshot(){
+  const root=document.documentElement
+  const data=root.getAttribute('data-orbita-snapshot')
+  root.removeAttribute('data-orbita-snapshot')
+  $('sources').hidden=true
+  const embedded=window.self!==window.top
+  $('export').hidden=embedded
+  $('empty').textContent='No snapshot displayed'
+  const footer=document.querySelector('footer')
+  footer.firstChild.textContent=embedded
+    ? 'Notebook snapshot · Clear resets this view. Saved cell outputs and checkpoints can retain this trace. '
+    : 'Portable report · The trace is stored in this file. Clear resets this view. Reload to restore. '
+  $('reset').onclick=clear
+  clear()
+  try{
+    if(!data || data.length>4*Math.ceil(MAX_BYTES/3))throw Error('Invalid snapshot')
+    const raw=atob(data)
+    if(raw.length>MAX_BYTES)throw Error('Invalid snapshot')
+    useTrace(parse(raw),'Workspace · Snapshot',false)
+  }catch{
+    say('Invalid workspace snapshot. Export a complete trace again.')
+  }
+}
+function downloadFile(name,type,content){
+  const a=element('a')
+  a.href=URL.createObjectURL(new Blob([content],{type}))
+  a.download=name
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function updateFollowLabel(){
+  const live=typeof window.showOpenFilePicker==='function'
+  $('follow').textContent=live?'◉  Follow file':'Refresh file'
+  $('follow').title=live?'Watch a local file for new complete lines':'Choose the file again to load a fresh snapshot'
+}
+function fileControls(){
+  updateFollowLabel()
+  $('guide').hidden=false
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#list'){$('quality').value='list';calibrate()}
+  })
+  if(!stage.listOnly)$('quality').value='Auto'
+  $('fileSupport').textContent=window.showOpenFilePicker
+    ? 'Follow file checks for complete lines once a second in a visible tab. The last five new events in a batch light up. Use Play to revisit the full run.'
+    : 'This browser supports snapshots. Reopen the file to refresh it. For live updates, use desktop Chrome or Edge.'
+  $('example').onclick=()=>downloadFile('Orbita-example.ndjson','application/x-ndjson',sample)
+  $('sampleBtn').onclick=demo
+  $('open').onclick=()=>$('upload').click()
+  $('upload').onchange=ev=>{
+    const f=ev.target.files[0];ev.target.value='';openTrace(f)
+  }
+  $('follow').onclick=async()=>{
+    if(follow){
+      disconnect();$('source').textContent=run?'Stopped · Local file':'Stopped · No snapshot';say('Following stopped.');return
+    }
+    if(typeof window.showOpenFilePicker!=='function'){
+      say('Open trace again to refresh the snapshot. Live updates require file access support.')
+      $('upload').click()
+      return
+    }
+    const request=++intent
+    try{
+      const [handle]=await showOpenFilePicker({types:[{description:'Local trace',accept:{'text/plain':['.ndjson','.jsonl']}}]})
+      if(request===intent)watch(handle,request)
+    }catch(e){if(request===intent && e.name!=='AbortError')fail(e)}
+  }
+  document.ondragover=e=>e.preventDefault()
+  document.ondrop=async e=>{
+    e.preventDefault()
+    const file=e.dataTransfer?.files[0],item=e.dataTransfer?.items[0],request=++intent
+    if(!file || !item?.getAsFileSystemHandle)return openTrace(file,request)
+    try{
+      const handle=await item.getAsFileSystemHandle()
+      if(request!==intent)return
+      if(handle?.kind==='file')watch(handle,request)
+      else openTrace(file,request)
+    }catch{if(request===intent)openTrace(file,request)}
+  }
+  $('reset').onclick=clear
+  demo()
+}
+$('export').onclick=()=>{
+  if(!run)return
+  // Every text field has an allowlisted first character. No payload or paths.
+  const text=['run,id,module,phase,file,line,start_ms,duration_ms,status,after,event,capture',
+    ...run.items.map(e=>[run.id,e.id,e.name,e.phase,e.file,e.line,e.start,
+      e.ms,e.status,e.after.join('|'),e.kind,run.incomplete?'incomplete':'unverified'].join(','))].join('\r\n')
+  downloadFile('Orbita-'+run.id+'.csv','text/csv',text)
+}
+$('runs').onchange=e=>selectRun(+e.target.value)
+$('diagram').onclick=()=>{
+  stop()
+  focus(idx)
+  $('seek').focus({preventScroll:true})
+  const target=stage.listOnly?$('seek'):stage.el
+  target.scrollIntoView({block:'center'})
+}
+$('inspect').onclick=()=>{
+  stop()
+  $('inspector').focus({preventScroll:true})
+  $('inspector').scrollIntoView({block:'start'})
+}
+$('play').onclick=replay
+$('prev').onclick=()=>{jump(idx-1);sound.play(run.items[idx],.25,true,marks.get(idx))}
+$('next').onclick=()=>{jump(idx+1);sound.play(run.items[idx],.25,true,marks.get(idx))}
+$('seek').oninput=e=>jump(+e.target.value)
+$('quality').onchange=calibrate
+$('bench').onclick=()=>{$('quality').value='Auto';calibrate()}
+$('speed').onchange=stop
+function zoom(amount){
+  if(!run)return
+  stop()
+  stage.zoom=amount?Math.min(2.5,Math.max(.75,stage.zoom*amount)):1
+  stage.pan=0;stage.paint();focus(idx);metrics()
+}
+$('fit').onclick=()=>zoom(0)
+$('plus').onclick=()=>zoom(1.25)
+$('minus').onclick=()=>zoom(.8)
+let drag
+stage.el.onpointerdown=e=>{
+  if(!run)return
+  stop();drag={x:e.clientX,pan:stage.pan}
+  stage.el.setPointerCapture(e.pointerId)
+}
+stage.el.onpointermove=e=>{
+  if(!drag || !run || !stage.extent)return
+  stage.pan=drag.pan+drag.x-e.clientX;stage.paint();stage.overlay(idx);$('pan').value=stage.pan
+}
+stage.el.onpointercancel=()=>{drag=null}
+stage.el.onpointerup=e=>{
+  const last=drag;drag=null
+  if(!last||!run||Math.abs(last.x-e.clientX)>5)return
+  const box=stage.el.getBoundingClientRect()
+  const n=stage.nodes.find(n=>Math.hypot(n.x-e.clientX+box.left,n.y-e.clientY+box.top)<n.size+12)
+  if(n)jump(n.e.order)
+}
+$('pan').oninput=e=>{stop();stage.pan=+e.target.value;stage.paint();stage.overlay(idx)}
+function resizeStage(){
+  const visible=stage.nodes?.some(n=>n.e.order===idx && n.x>=0 && n.x<=stage.w)
+  stage.resize()
+  if(run && visible)stage.reveal(idx)
+  stage.overlay(idx);describe();if(run)metrics()
+}
+if(window.ResizeObserver)new ResizeObserver(resizeStage).observe(stage.el)
+else window.addEventListener('resize',resizeStage)
+function onMedia(query,fn){
+  if(query.addEventListener){
+    query.addEventListener('change',fn)
+    return ()=>query.removeEventListener('change',fn)
+  }
+  query.addListener(fn)
+  return ()=>query.removeListener(fn)
+}
+// A change of monitor can alter the pixel ratio without a resize or even
+// a resolution media event. No polling while the viewer is idle or hidden.
+let scaleTimer=0,unbindScale
+function stopScaleWatch(){
+  clearInterval(scaleTimer);scaleTimer=0
+  unbindScale?.();unbindScale=undefined
+}
+function syncScaleWatch(){
+  if(document.hidden || !stage.map)return stopScaleWatch()
+  if(scaleTimer)return
+  const ratio=stage.dpr
+  function checkScale(){
+    if(document.hidden || !stage.map)return stopScaleWatch()
+    const current=window.devicePixelRatio||1
+    if(current===ratio)return
+    stopScaleWatch()
+    if(current!==stage.dpr)resizeStage()
+    syncScaleWatch()
+  }
+  unbindScale=onMedia(matchMedia('(resolution: '+ratio+'dppx)'),checkScale)
+  scaleTimer=setInterval(checkScale,1500)
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){++benchId;stop();clearTimeout(timer);resetQuiet()}
+  else if(measuring)calibrate()
+  else if(stage.map && stage.dpr!==(window.devicePixelRatio||1))resizeStage()
+  syncScaleWatch()
+  if(follow)resume()
+})
+window.addEventListener('pagehide',()=>{
+  stopScaleWatch()
+  ++benchId
+  stop()
+  // A standalone tab can be kept alive in the back-forward cache. Drop the
+  // selected trace and the reader before the document leaves the screen.
+  if(!$('sources').hidden)clear()
+})
+function canDraw(){
+  return typeof Path2D==='function' && [stage.base,stage.lights].every(canvas=>stage.context(canvas))
+}
+onMedia(reduced,calibrate)
+if(location.hash==='#list'){
+  $('quality').value='list'
+  calibrate()
+}else if(!canDraw())graphicsLost()
+if(document.documentElement.hasAttribute('data-orbita-snapshot'))workspaceSnapshot()
+else fileControls()
+$('startup').hidden=true
+
+})()</script>
+</body></html>

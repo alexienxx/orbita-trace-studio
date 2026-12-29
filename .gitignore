@@ -1,0 +1,17 @@
+/dist/
+node_modules/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+*.env
+.env.*
+*.pem
+*.sig
+*.zip
+*.csv
+*.ndjson
+*.jsonl
+*.orbita.html
+!examples/launch.ndjson
+.DS_Store
+Thumbs.db

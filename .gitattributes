@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.html text eol=lf
+*.ipynb text eol=lf
+*.ndjson text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
