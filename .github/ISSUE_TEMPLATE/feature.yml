@@ -1,0 +1,31 @@
+name: Request a feature
+description: Suggest a new capability, integration or improvement to ORBITA.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search [existing requests](https://github.com/alexienxx/orbita-trace-studio/issues) first. This issue is public. Describe one idea using synthetic examples only. Leave out traces, files, screenshots, credentials, personal information and private project details.
+        For security or privacy issues, use [private reporting](https://github.com/alexienxx/orbita-trace-studio/security/advisories/new).
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Which part of your workflow is difficult today?
+      placeholder: I want to compare two runs of the same job after a change.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What would make that easier?
+      description: Tell us what you would like to see or do in ORBITA.
+      placeholder: Select two runs and highlight the steps whose duration changed the most.
+    validations:
+      required: true
+  - type: input
+    id: workspace
+    attributes:
+      label: Where would you use it? (optional)
+      description: A language, tool or platform is enough.
+      placeholder: Python in JupyterLab on Ubuntu

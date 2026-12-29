@@ -2,7 +2,7 @@
 
 **See where a request spends its time.** Open a trace, play the run, then follow a slow step back to the work that led to it. ORBITA runs in a desktop browser from a local file.
 
-[**Download the signed desktop kit**](https://github.com/alexienxx/orbita-trace-studio/releases/latest) · [English and Italian quick start](START-HERE.txt) · [Trace format](docs/format.md) · [Report a bug](https://github.com/alexienxx/orbita-trace-studio/issues/new/choose)
+[**Download the signed desktop kit**](https://github.com/alexienxx/orbita-trace-studio/releases/latest) · [English and Italian quick start](START-HERE.txt) · [Trace format](docs/format.md) · [Report a bug](https://github.com/alexienxx/orbita-trace-studio/issues/new?template=bug.yml) · [Request a feature](https://github.com/alexienxx/orbita-trace-studio/issues/new?template=feature.yml)
 
 ![ORBITA showing the Inventory and Pricing branches converging at Checkout in the included demo](docs/studio.png)
 
@@ -42,5 +42,9 @@ Existing output files are protected. Use a fresh directory or a new trace filena
 Start with desktop Chrome or Edge for live file access. Firefox works with snapshots. [Platform tests, build steps and known limits](docs/verification.md) describe what we measured. Keep browser protections enabled. For a slow or unsupported graphics path use **List only**.
 
 Use technical labels only. Files and exports remain on your device. The viewer has no analytics. Your browser, notebook host and GitHub operate separately. [Privacy and security reporting](SECURITY.md).
+
+## Help shape ORBITA
+
+Sign in to GitHub and [choose a feedback form](https://github.com/alexienxx/orbita-trace-studio/issues/new/choose). For a bug, include steps we can repeat with the demo. For a feature, describe the task you want to accomplish and the result you need. Issues are public. Use synthetic examples only and [report security or privacy issues privately](https://github.com/alexienxx/orbita-trace-studio/security/advisories/new).
 
 Original concept and design by Alexièn. Distributed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE).
